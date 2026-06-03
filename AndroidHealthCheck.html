@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Enkripsi Kode</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            margin: 0 auto;
+            position: relative;
+            min-height: 95vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background-color: #161b22;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #58a6ff;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+            margin-top: 0;
+            text-align: center;
+        }
+        .log-stream {
+            background-color: #090d13;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #21262d;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .log-line {
+            margin: 5px 0;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .system { color: #8b949e; }
+        .success { color: #7ee787; }
+        .warning { color: #d29922; }
+        .output { 
+            color: #ff7b72; 
+            font-weight: bold; 
+            font-size: 0.95rem;
+            background: rgba(255, 123, 114, 0.1);
+            padding: 10px;
+            border-left: 3px solid #ff7b72;
+            margin: 15px 0;
+        }
+        button {
+            background-color: #238636;
+            color: #ffffff;
+            border: 1px solid rgba(240,246,252,0.1);
+            border-radius: 6px;
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2ea44f;
+        }
+
+        .window-error {
+            position: fixed;
+            width: 240px;
+            background: #cbd2d6;
+            border: 2px solid;
+            border-color: #fff #555 #555 #fff;
+            padding: 2px;
+            font-family: "Tahoma", sans-serif;
+            color: #000;
+            box-shadow: 2px 2px 15px rgba(0,0,0,0.6);
+        }
+        .error-title {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: #fff;
+            padding: 3px 5px;
+            font-weight: bold;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .error-body {
+            padding: 12px 8px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .error-icon {
+            width: 25px;
+            height: 25px;
+            background: #e60000;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+            line-height: 22px;
+            border: 2px solid #fff;
+        }
+        .error-btn {
+            width: 50px !important;
+            padding: 2px !important;
+            float: right;
+            margin: 0 5px 5px 0;
+            background: #cbd2d6 !important;
+            color: #000 !important;
+            border: 1px solid #000 !important;
+            font-size: 11px !important;
+        }
+
+        .hacker-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: rgba(0, 0, 0, 0.95);
+            color: #ff3333;
+            z-index: 9999999; 
+            padding: 20px 15px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+        .hacker-box {
+            background: #0a0a0a;
+            border: 2px solid #ff3333;
+            padding: 20px;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 8px;
+            margin: 30px auto 0 auto;
+            pointer-events: auto; 
+            box-shadow: 0 0 30px rgba(255, 51, 51, 0.6);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .hacker-screen h2 {
+            font-size: 1.3rem;
+            animation: blink 1s infinite;
+            margin: 10px 0 0 0;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #1a1a1a;
+            border: 1px solid #ff3333;
+            height: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ff3333;
+            transition: width 0.1s linear;
+        }
+        .progress-text {
+            color: #ff3333;
+            font-size: 0.75rem;
+            font-weight: bold;
+            line-height: 1.4;
+            white-space: pre-line;
+            word-break: break-all;
+        }
+
+        .hacker-btn {
+            background: #4a1111; 
+            color: #bbbbbb;
+            font-weight: bold;
+            border: 1px solid #2d0a0a;
+            padding: 14px 10px;
+            font-size: 0.95rem;
+            cursor: not-allowed;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        .hacker-btn.active {
+            background: #ff3333;
+            color: #000;
+            cursor: pointer;
+            border: none;
+        }
+
+        .scary-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000000;
+            color: #ff0000;
+            z-index: 99999999; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            line-height: 1.6;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ANTIVIRUS SYSTEM CLEANING</h1>
+    <div class="log-stream" id="logStream">
+        <div class="log-line system">[SYS] Menunggu inisialisasi user...</div>
+    </div>
+    <button onclick="runDecompilation()">Jalankan Pengecekan Virus</button>
+</div>
+
+<div id="hackerScreen" class="hacker-screen">
+    <h2>SISTEM KRITIKAL TERKUNCI</h2>
+    <div class="hacker-box" id="hackerBox">
+        <div class="progress-text" id="statusText" style="color: #fff; font-size: 0.75rem;">
+            [FATAL] MALWARE DETECTED: DELETE ALL FILES IN THIS DEVICE...<br><br>
+            <span style="color: #ffaa00;">[!] FATAL SYSTEM FAILURE: FACTORY RESET WIPE ATTEMPT</span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="pBar"></div>
+        </div>
+        
+        <div class="progress-text" id="percentageText">Proses Penghancuran Data: 0%</div>
+        
+        <div class="progress-text" id="subStatus" style="color: #ff3333; font-size: 0.7rem;">
+            [STATUS]: Menghapus paksa sektor tabel partisi utama...
+        </div>
+
+        <button id="cancelBtn" class="hacker-btn" disabled onclick="triggerScaryScreen()">BATALKAN PENGHAPUSAN DATA</button>
+    </div>
+</div>
+
+<div id="scaryScreen" class="scary-screen">
+    TOO LATE.<br>EVERYTHING IS GONE.<br><br>
+
+    <span style="font-size: 0.85rem; color: #555; font-weight: normal; line-height: 1.4;">
+        [ERR] KERNEL_PANIC: DEVISE_STORAGE_NOT_FOUND<br>
+        [ERR] MBR Sector overwritten with 0x00<br>
+        [ERR] Hardware access privileges permanently destroyed.<br>
+        Sistem Android mati total. Telat bray.
+    </span>
+
+    <div id="contactStatus"
+        style="
+            margin-top:20px;
+            font-size:0.9rem;
+            color:#ff5555;
+            display:none;
+            white-space:pre-line;
+        ">
+    </div>
+
+    <button id="contactBtn"
+        style="
+            margin-top:25px;
+            background:#ff3333;
+            color:#000;
+            border:none;
+            padding:12px 20px;
+            border-radius:6px;
+            font-weight:bold;
+            cursor:pointer;
+        "
+        onclick="playContactSequence()">
+        Klik Menghubungi Seseorang
+    </button>
+
+    <audio id="secretAudio">
+        <source src="https://files.catbox.moe/f7vdbr.mp4" type="audio/mp4">
+    </audio>
+</div>
+
+<script>
+    const logs = [
+        { text: "[*] Menginisialisasi modul eksploitasi...", type: "system" },
+        { text: "[*] Menargetkan alamat IP lokal: 192.168.1.104", type: "system" },
+        { text: "[+] Menghubungkan ke port terbuka 4444 (Reverse Shell)...", type: "success" },
+        { text: "[!] Mengirimkan payload biner via buffer overflow...", type: "warning" },
+        { text: "[*] Mengalihkan alur eksekusi kernel ke hak akses root...", type: "system" },
+        { text: "[+] Hak istimewa sistem berhasil ditingkatkan (# UID: 0)", type: "success" },
+        { text: "[*] String biner terenkripsi ditemukan: YWtoaXJueWEga2FtdSBtYXN1ayBwZXJh bmdrYXA=", type: "system" },
+        { text: "[+] Mendekripsi data biner via gerbang Base64...", type: "success" },
+        { text: "----------------------------------------", type: "system" },
+        { text: "HASIL EKSTRAKSI INSTRUKSI KERNEL:", type: "success" },
+        { text: "akhirnya kamu masuk perangkap", type: "output" },
+        { text: "----------------------------------------", type: "system" },
+        { text: "[CRITICAL] Alarm pertahanan internal terpicu!", type: "warning" },
+        { text: "[SYS] Eksekusi hancur otomatis diaktifkan...", type: "warning" }
+    ];
+
+    const fakeLogPaths = [
+        "[MENGHAPUS]: /Penyimpanan/Foto/DCIM/ ... SELESAI",
+        "[MENGHAPUS]: /Android/data/com.whatsapp ... BERJALAN",
+        "[MENGHAPUS]: /Sistem/root/etc ... SELESAI",
+        "[MENGHANCURKAN]: Sektor_Enkripsi_0x1A ... 42%",
+        "[WIPING]: Semua_File_Pengguna ... 89%",
+        "[MENGHAPUS]: /Dokumen/File_Pribadi/ ... BERJALAN",
+        "[FATAL]: Tabel partisi rusak. Menimpa sektor MBR..."
+    ];
+
+    let audioCtx;
+    let baseZIndex = 9999;
+    let errorTimeout;
+    let progressInterval;
+    let currentProgress = 0;
+    let isHackerScreenActive = false;
+    let currentDelay = 60; 
+
+    function playWindowsErrorSound() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let osc1 = audioCtx.createOscillator();
+        let osc2 = audioCtx.createOscillator();
+        let gainNode = audioCtx.createGain();
+        
+        osc1.type = 'sine'; osc1.frequency.setValueAtTime(150, audioCtx.currentTime); 
+        osc2.type = 'triangle'; osc2.frequency.setValueAtTime(110, audioCtx.currentTime); 
+
+        gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        
+        osc1.connect(gainNode); osc2.connect(gainNode); gainNode.connect(audioCtx.destination);
+        osc1.start(); osc2.start();
+        osc1.stop(audioCtx.currentTime + 0.15); osc2.stop(audioCtx.currentTime + 0.15);
+    }
+
+    function dynamicSpawnLoop() {
+        if (errorTimeout) clearTimeout(errorTimeout);
+
+        const popup = document.createElement('div');
+        popup.className = 'window-error';
+        
+        baseZIndex++;
+        if(baseZIndex > 5000000) baseZIndex = 10000; 
+        popup.style.zIndex = baseZIndex;
+        
+        const posX = Math.random() * (window.innerWidth - 250);
+        const posY = Math.random() * (window.innerHeight - 120);
+        popup.style.left = posX + 'px';
+        popup.style.top = posY + 'px';
+        
+        popup.innerHTML = `
+            <div class="error-title">
+                <span>Error Fatal</span>
+                <span style="font-size:10px; padding:0 4px; background:#cbd2d6; color:#000; border:1px solid #fff;">X</span>
+            </div>
+            <div class="error-body">
+                <div class="error-icon">×</div>
+                <div>Sistem tidak menanggapi. Segera perbaiki!</div>
+            </div>
+            <button class="error-btn">Fix</button>
+        `;
+        
+        document.body.appendChild(popup);
+        playWindowsErrorSound();
+
+        if (isHackerScreenActive) {
+            currentDelay += 3; 
+            if (currentDelay > 130) currentDelay = 130; 
+        }
+
+        errorTimeout = setTimeout(dynamicSpawnLoop, currentDelay);
+    }
+
+    function startFakeDeletion() {
+        const pBar = document.getElementById('pBar');
+        const pText = document.getElementById('percentageText');
+        const subStatus = document.getElementById('subStatus');
+        
+        progressInterval = setInterval(() => {
+            if (currentProgress < 100) {
+                currentProgress += 1;
+                pBar.style.width = currentProgress + '%';
+                pText.innerText = 'Proses Penghancuran Data: ' + currentProgress + '%';
+                
+                if (currentProgress % 12 === 0) {
+                    const randomIdx = Math.floor(Math.random() * fakeLogPaths.length);
+                    subStatus.innerText = fakeLogPaths[randomIdx];
+                }
+            } else {
+                document.getElementById('statusText').innerText = '[DATA WIPED OUT]: TOTAL DEVICE WIPE COMPLETE.';
+                subStatus.innerText = '[STATUS]: Hubungan terputus. Sistem hang.';
+                subStatus.style.color = '#ff3333';
+                clearInterval(progressInterval);
+            }
+        }, 350); 
+    }
+
+    function triggerHackerScreen() {
+        isHackerScreenActive = true; 
+        document.getElementById('hackerScreen').style.display = 'block';
+        startFakeDeletion(); 
+
+        setTimeout(() => {
+            const btn = document.getElementById('cancelBtn');
+            btn.disabled = false;
+            btn.classList.add('active');
+        }, 3000);
+    }
+
+    function triggerScaryScreen() {
+        clearTimeout(errorTimeout);
+        clearInterval(progressInterval);
+        
+        document.querySelectorAll('.window-error').forEach(el => el.remove());
+        document.getElementById('hackerScreen').style.display = 'none';
+        
+        document.getElementById('scaryScreen').style.display = 'flex';
+        // Add strobe effect and sound here when needed
+    }
+
+    function runDecompilation() {
+        const stream = document.getElementById('logStream');
+        stream.innerHTML = ""; 
+        let i = 0;
+
+        function printNextLog() {
+            if (i < logs.length) {
+                const line = document.createElement('div');
+                line.className = `log-line ${logs[i].type}`;
+                line.innerText = logs[i].text;
+                stream.appendChild(line);
+                stream.scrollTop = stream.scrollHeight;
+                i++;
+                setTimeout(printNextLog, 310);
+            } else {
+                dynamicSpawnLoop();
+                setTimeout(triggerHackerScreen, 4000); 
+            }
+        }
+        printNextLog();
+    }
+    function playContactSequence() {
+
+    const btn = document.getElementById("contactBtn");
+    const status = document.getElementById("contactStatus");
+    const audio = document.getElementById("secretAudio");
+
+    btn.style.display = "none";
+
+    status.style.display = "block";
+    status.innerText = "[SYSTEM] Mencari kontak darurat...";
+
+    setTimeout(() => {
+        status.innerText =
+`[SYSTEM] Kontak ditemukan...
+
+[SYSTEM] Menghubungi seseorang...`;
+    }, 2000);
+
+    setTimeout(() => {
+        status.innerText =
+`[SYSTEM] Kontak ditemukan...
+
+[SYSTEM] Menghubungi seseorang...
+
+[SYSTEM] Sambungan berhasil.`;
+
+        audio.play();
+    }, 4000);
+
+}
+</script>
+
+</body>
+</html>
